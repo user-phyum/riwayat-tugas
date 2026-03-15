@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cek Status Tugas Perkuliahan</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Plus Jakarta Sans', sans-serif; }
+    html, body { height: 100%; margin: 0; }
+    
+    .gradient-bg {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 40%, #0f172a 100%);
+    }
+    
+    .card-glass {
+      background: rgba(255,255,255,0.04);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    
+    .input-field {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      transition: all 0.3s ease;
+    }
+    .input-field:focus {
+      background: rgba(255,255,255,0.1);
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 3px rgba(56,189,248,0.15);
+      outline: none;
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      transition: all 0.3s ease;
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 25px rgba(14,165,233,0.3); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+    
+    .btn-reset {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.15);
+      transition: all 0.3s ease;
+    }
+    .btn-reset:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.25); }
+    
+    .btn-upload {
+      background: linear-gradient(135deg, #10b981, #059669);
+      transition: all 0.3s ease;
+    }
+    .btn-upload:hover { transform: translateY(-1px); box-shadow: 0 8px 25px rgba(16,185,129,0.3); }
+    
+    .table-row { transition: background 0.2s ease; }
+    .table-row:hover { background: rgba(255,255,255,0.04); }
+    
+    .fade-in { animation: fadeIn 0.5s ease forwards; }
+    .slide-up { animation: slideUp 0.6s ease forwards; }
+    
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    
+    .stagger-1 { animation-delay: 0.05s; }
+    .stagger-2 { animation-delay: 0.1s; }
+    .stagger-3 { animation-delay: 0.15s; }
+    .stagger-4 { animation-delay: 0.2s; }
+    .stagger-5 { animation-delay: 0.25s; }
+    .stagger-6 { animation-delay: 0.3s; }
+    
+    .logo-glow {
+      filter: drop-shadow(0 0 20px rgba(56,189,248,0.3));
+    }
+    
+    .spinner {
+      border: 3px solid rgba(255,255,255,0.1);
+      border-top-color: #38bdf8;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    
+    .pulse-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
+    
+    select option { background: #1e293b; color: #e2e8f0; }
+    
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full gradient-bg text-slate-200 overflow-auto">
+  <div id="app-wrapper" class="w-full min-h-full flex flex-col"><!-- Header with Logo -->
+   <header class="w-full py-6 px-4 flex flex-col items-center fade-in">
+    <div class="logo-glow mb-3">
+     <img src="https://um.ac.id/wp-content/uploads/2019/03/Lambang-UM.png" alt="UM Logo" width="80" height="80" loading="lazy" onerror="console.error('Logo failed to load:', this.src); this.style.display='none'; document.querySelector('.logo-glow').style.display='none';" style="object-fit: contain;">
+    </div>
+    <h1 id="page-title" class="text-2xl md:text-3xl font-800 text-white tracking-tight text-center">Cek Status Tugas Perkuliahan</h1>
+    <p id="subtitle" class="text-slate-400 text-sm md:text-base mt-1 text-center max-w-md">Masukkan data berikut untuk mengecek status unggah tugas Anda</p>
+   </header>
+   <main class="flex-1 w-full max-w-2xl mx-auto px-4 pb-8"><!-- Form Card -->
+    <div class="card-glass rounded-2xl p-5 md:p-7 slide-up">
+     <form id="checkForm" class="space-y-4" onsubmit="return false;"><!-- Email -->
+      <div class="opacity-0 slide-up stagger-1"><label for="email" class="block text-xs font-600 text-slate-400 uppercase tracking-wider mb-1.5"> Email </label>
+       <div class="relative"><i data-lucide="mail" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500"></i> <input type="email" id="email" placeholder="contoh@email.com" class="input-field w-full pl-10 pr-4 py-2.5 rounded-xl text-white placeholder-slate-500 text-sm">
+       </div>
+      </div><!-- NIM -->
+      <div class="opacity-0 slide-up stagger-2"><label for="nim" class="block text-xs font-600 text-slate-400 uppercase tracking-wider mb-1.5"> NIM </label>
+       <div class="relative"><i data-lucide="hash" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500"></i> <input type="text" id="nim" placeholder="Masukkan NIM" class="input-field w-full pl-10 pr-4 py-2.5 rounded-xl text-white placeholder-slate-500 text-sm">
+       </div>
+      </div><!-- Periode & Semester Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+       <div class="opacity-0 slide-up stagger-3"><label for="periode" class="block text-xs font-600 text-slate-400 uppercase tracking-wider mb-1.5"> Periode </label>
+        <div class="relative"><i data-lucide="calendar" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none"></i> <select id="periode" class="input-field w-full pl-10 pr-4 py-2.5 rounded-xl text-white text-sm appearance-none cursor-pointer"> <option value="">-- Pilih Periode --</option> </select> <i data-lucide="chevron-down" class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none"></i>
+        </div>
+       </div>
+       <div class="opacity-0 slide-up stagger-4"><label for="semester" class="block text-xs font-600 text-slate-400 uppercase tracking-wider mb-1.5"> Semester </label>
+        <div class="relative"><i data-lucide="layers" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none"></i> <select id="semester" class="input-field w-full pl-10 pr-4 py-2.5 rounded-xl text-white text-sm appearance-none cursor-pointer"> <option value="">-- Pilih Semester --</option> <option value="Ganjil">Ganjil</option> <option value="Genap">Genap</option> <option value="Antara">Antara</option> </select> <i data-lucide="chevron-down" class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none"></i>
+        </div>
+       </div>
+      </div><!-- Matakuliah -->
+      <div class="opacity-0 slide-up stagger-5"><label for="matakuliah" class="block text-xs font-600 text-slate-400 uppercase tracking-wider mb-1.5"> Mata Kuliah </label>
+       <div class="relative"><i data-lucide="book-open" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none"></i> <select id="matakuliah" class="input-field w-full pl-10 pr-4 py-2.5 rounded-xl text-white text-sm appearance-none cursor-pointer" disabled> <option value="">-- Pilih Periode &amp; Semester dulu --</option> </select> <i data-lucide="chevron-down" class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500 pointer-events-none"></i>
+       </div>
+      </div><!-- Kelas -->
+      <div class="opacity-0 slide-up stagger-6"><label for="kelas" class="block text-xs font-600 text-slate-400 uppercase tracking-wider mb-1.5"> Kelas </label>
+       <div class="relative"><i data-lucide="users" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500"></i> <input type="text" id="kelas" placeholder="Contoh: A / B / C" class="input-field w-full pl-10 pr-4 py-2.5 rounded-xl text-white placeholder-slate-500 text-sm">
+       </div>
+      </div><!-- Buttons -->
+      <div class="flex gap-3 pt-2"><button type="button" id="btnCheck" class="btn-primary flex-1 py-2.5 rounded-xl text-white font-600 text-sm flex items-center justify-center gap-2"> <i data-lucide="search" class="w-4 h-4"></i> <span>Cek Status</span> </button> <button type="button" id="btnReset" class="btn-reset px-5 py-2.5 rounded-xl text-slate-300 font-500 text-sm flex items-center gap-2"> <i data-lucide="rotate-ccw" class="w-4 h-4"></i> <span>Kosongkan</span> </button>
+      </div>
+     </form>
+    </div><!-- Loading State -->
+    <div id="loadingState" class="hidden mt-6 flex flex-col items-center gap-3 py-8">
+     <div class="spinner"></div>
+     <p class="text-slate-400 text-sm">Mengambil data dari spreadsheet...</p>
+    </div><!-- Error Message -->
+    <div id="errorMsg" class="hidden mt-6 card-glass rounded-2xl p-5 border-red-500/30 fade-in">
+     <div class="flex items-start gap-3">
+      <div class="w-9 h-9 rounded-full bg-red-500/15 flex items-center justify-center flex-shrink-0 mt-0.5"><i data-lucide="alert-circle" class="w-5 h-5 text-red-400"></i>
+      </div>
+      <div>
+       <p class="font-600 text-red-300 text-sm">Data Tidak Ditemukan</p>
+       <p id="errorText" class="text-slate-400 text-xs mt-1">Periksa kembali data yang Anda masukkan.</p>
+      </div>
+     </div>
+    </div><!-- Results -->
+    <div id="resultsSection" class="hidden mt-6 fade-in">
+     <div class="card-glass rounded-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-white/5 flex items-center justify-between">
+       <div class="flex items-center gap-2">
+        <div class="pulse-dot bg-emerald-400"></div>
+        <h2 class="text-base font-700 text-white">Daftar Tugas</h2>
+       </div><span id="resultCount" class="text-xs bg-sky-500/20 text-sky-300 px-2.5 py-1 rounded-full font-600"></span>
+      </div><!-- Table -->
+      <div class="overflow-x-auto">
+       <table class="w-full text-sm">
+        <thead>
+         <tr class="border-b border-white/5">
+          <th class="text-left px-5 py-3 text-xs font-600 text-slate-400 uppercase tracking-wider w-24">Pertemuan</th>
+          <th class="text-left px-5 py-3 text-xs font-600 text-slate-400 uppercase tracking-wider">Jenis</th>
+          <th class="text-left px-5 py-3 text-xs font-600 text-slate-400 uppercase tracking-wider w-32">Link Tugas</th>
+         </tr>
+        </thead>
+        <tbody id="resultsBody"></tbody>
+       </table>
+      </div>
+     </div>
+    </div>
+   </main><!-- Footer - Upload Button -->
+   <footer class="w-full py-5 px-4 flex flex-col items-center gap-3 border-t border-white/5">
+    <p class="text-slate-500 text-xs">Belum mengunggah tugas?</p><a href="https://forms.gle/mGzdMZQUTCXTNcnL7" target="_blank" rel="noopener noreferrer" class="btn-upload px-6 py-2.5 rounded-xl text-white font-600 text-sm flex items-center gap-2 no-underline"> <i data-lucide="upload" class="w-4 h-4"></i> Unggah Tugas </a>
+   </footer>
+  </div>
+  <script>
+    // Populate Periode dropdown
+    const periodeSelect = document.getElementById('periode');
+    for (let startYear = 2025; startYear <= 2039; startYear++) {
+      const val = `${startYear}/${startYear + 1}`;
+      const opt = document.createElement('option');
+      opt.value = val;
+      opt.textContent = val;
+      periodeSelect.appendChild(opt);
+    }
+
+    // Listen to Periode & Semester changes to populate Matakuliah
+    document.getElementById('periode').addEventListener('change', loadMatakuliahOptions);
+    document.getElementById('semester').addEventListener('change', loadMatakuliahOptions);
+
+    // Google Sheets API config
+    const SHEET_ID = '1z0dD2jWRPDHrrwLaQdv3H9LxpUjpyJUODP08A6ITsZA';
+    const SHEET_NAME = 'DATABASE_TUGAS';
+    const CSV_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(SHEET_NAME)}`;
+
+    function parseCSV(text) {
+      const rows = [];
+      let current = '';
+      let inQuotes = false;
+      let row = [];
+      
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            current += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            current += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            row.push(current.trim());
+            current = '';
+          } else if (ch === '\n' || (ch === '\r' && next === '\n')) {
+            row.push(current.trim());
+            current = '';
+            if (row.length > 1 || row[0] !== '') rows.push(row);
+            row = [];
+            if (ch === '\r') i++;
+          } else {
+            current += ch;
+          }
+        }
+      }
+      row.push(current.trim());
+      if (row.length > 1 || row[0] !== '') rows.push(row);
+      return rows;
+    }
+
+    function normalize(str) {
+      return (str || '').toString().trim().toLowerCase();
+    }
+
+    async function loadMatakuliahOptions() {
+      const periode = document.getElementById('periode').value;
+      const semester = document.getElementById('semester').value;
+      const matakuliahSelect = document.getElementById('matakuliah');
+
+      // Clear and disable if not ready
+      matakuliahSelect.innerHTML = '<option value="">-- Pilih Periode & Semester dulu --</option>';
+      matakuliahSelect.disabled = true;
+
+      if (!periode || !semester) return;
+
+      try {
+        const response = await fetch(CSV_URL);
+        if (!response.ok) throw new Error('Gagal mengambil data');
+        const text = await response.text();
+        const rows = parseCSV(text);
+
+        if (rows.length < 2) return;
+
+        // Get header row to find column indices
+        const header = rows[0].map(h => normalize(h));
+        console.log('CSV Header:', rows[0]);
+        
+        let periodeIdx = header.findIndex(h => h.includes('periode'));
+        let semesterIdx = header.findIndex(h => h.includes('semester'));
+        let matakuliahIdx = header.findIndex(h => h.includes('matakuliah') || h.includes('mata kuliah'));
+        
+        console.log('Column indices - Periode:', periodeIdx, 'Semester:', semesterIdx, 'Matakuliah:', matakuliahIdx);
+        console.log('Total rows (including header):', rows.length);
+
+        // Fallback to standard positions if not found
+        if (periodeIdx === -1) periodeIdx = 1;
+        if (semesterIdx === -1) semesterIdx = 3;
+        if (matakuliahIdx === -1) matakuliahIdx = 2;
+
+        // Skip header, collect unique Matakuliah values
+        const uniqueMatakuliah = new Set();
+        const dataRows = rows.slice(1);
+
+        console.log('Searching with indices - Periode[' + periodeIdx + '], Semester[' + semesterIdx + '], Matakuliah[' + matakuliahIdx + ']');
+
+        for (let idx = 0; idx < dataRows.length; idx++) {
+          const row = dataRows[idx];
+          const rowPeriode = normalize(row[periodeIdx] || '');
+          const rowSemester = normalize(row[semesterIdx] || '');
+          const rowMatakuliah = (row[matakuliahIdx] || '').trim();
+
+          if (normalize(periode) === rowPeriode && normalize(semester) === rowSemester && rowMatakuliah) {
+            console.log(`Row ${idx + 2}: ✓ ${rowPeriode} | ${rowSemester} | ${rowMatakuliah}`);
+            uniqueMatakuliah.add(rowMatakuliah);
+          }
+        }
+
+        console.log('Found unique matakuliah:', Array.from(uniqueMatakuliah));
+
+        // Populate dropdown
+        if (uniqueMatakuliah.size > 0) {
+          matakuliahSelect.innerHTML = '<option value="">-- Pilih Mata Kuliah --</option>';
+          Array.from(uniqueMatakuliah).sort().forEach(mk => {
+            const opt = document.createElement('option');
+            opt.value = mk;
+            opt.textContent = mk;
+            matakuliahSelect.appendChild(opt);
+          });
+          matakuliahSelect.disabled = false;
+        } else {
+          matakuliahSelect.innerHTML = '<option value="">-- Tidak ada mata kuliah untuk pilihan ini --</option>';
+        }
+      } catch (err) {
+        console.error('Error loading matakuliah:', err);
+        matakuliahSelect.innerHTML = '<option value="">-- Error --</option>';
+      }
+    }
+
+    async function fetchAndFilter() {
+      const email = document.getElementById('email').value.trim();
+      const nim = document.getElementById('nim').value.trim();
+      const periode = document.getElementById('periode').value;
+      const semester = document.getElementById('semester').value;
+      const matakuliah = document.getElementById('matakuliah').value.trim();
+      const kelas = document.getElementById('kelas').value.trim();
+
+      // Validate all fields
+      if (!email || !nim || !periode || !semester || !matakuliah || !kelas) {
+        showError('Mohon lengkapi semua field sebelum mengecek status.');
+        return;
+      }
+
+      showLoading(true);
+      hideResults();
+      hideError();
+
+      try {
+        const response = await fetch(CSV_URL);
+        if (!response.ok) throw new Error('Gagal mengambil data');
+        const text = await response.text();
+        const rows = parseCSV(text);
+
+        if (rows.length < 2) {
+          showError('Data spreadsheet kosong atau tidak dapat dibaca.');
+          showLoading(false);
+          return;
+        }
+
+        // Skip header row (index 0), data starts at index 1
+        const dataRows = rows.slice(1);
+        const matched = [];
+
+        console.log('Total data rows:', dataRows.length);
+        console.log('Searching for:', { email, nim, periode, semester, matakuliah, kelas });
+        
+        // Show first few rows to understand structure
+        if (dataRows[0]) {
+          console.log('Sample row 0 (full):', dataRows[0]);
+          console.log('Row 0 length:', dataRows[0].length, 'columns');
+          for (let i = 0; i < Math.min(15, dataRows[0].length); i++) {
+            console.log(`  Col ${i}: "${dataRows[0][i]}"`);
+          }
+        }
+
+        // Try to find which column has what data by checking first few rows
+        console.log('\n--- Analyzing first 3 data rows ---');
+        for (let idx = 0; idx < Math.min(3, dataRows.length); idx++) {
+          const row = dataRows[idx];
+          console.log(`\nRow ${idx}:`);
+          for (let i = 0; i < Math.min(12, row.length); i++) {
+            console.log(`  [${i}]: ${row[i]}`);
+          }
+        }
+
+        // Search through ALL rows and check EVERY column combination
+        console.log('\n--- Searching for matches ---');
+        for (let idx = 0; idx < dataRows.length; idx++) {
+          const row = dataRows[idx];
+          
+          // Try different column arrangements - check all possibilities
+          let found = false;
+          
+          // Try arrangement 1: Standard order (checking common patterns)
+          for (let emailCol = 0; emailCol < Math.min(5, row.length); emailCol++) {
+            for (let nimCol = 0; nimCol < Math.min(12, row.length); nimCol++) {
+              if (nimCol === emailCol) continue;
+              
+              const rowEmail = normalize(row[emailCol] || '');
+              const rowNIM = normalize(row[nimCol] || '');
+              
+              if (rowEmail === normalize(email) && rowNIM === normalize(nim)) {
+                // Found matching email and NIM, now extract task info
+                // Try to find pertemuan, jenis, link in other columns
+                let pertemuan = '';
+                let jenis = '';
+                let link = '';
+                
+                // Look for common patterns
+                for (let i = 0; i < row.length; i++) {
+                  if (i !== emailCol && i !== nimCol) {
+                    const val = (row[i] || '').trim();
+                    if (val && !pertemuan && !isNaN(val)) pertemuan = val;
+                    if (val && !jenis && (val.toLowerCase().includes('tugas') || val.toLowerCase().includes('quiz') || val.toLowerCase().includes('uts') || val.toLowerCase().includes('uas'))) jenis = val;
+                    if (val && !link && (val.includes('http') || val.includes('docs.google') || val.includes('forms.gle'))) link = val;
+                  }
+                }
+                
+                matched.push({ 
+                  pertemuan: pertemuan || row[5] || '',
+                  jenis: jenis || row[6] || '',
+                  link: link || row[7] || '',
+                  rowIdx: idx,
+                  emailCol,
+                  nimCol
+                });
+                found = true;
+                console.log(`✓ MATCH at row ${idx + 2}: Email col=${emailCol}, NIM col=${nimCol}`);
+                break;
+              }
+            }
+            if (found) break;
+          }
+        }
+
+        console.log('Total matches found:', matched.length);
+        if (matched.length > 0) {
+          console.log('Matches:', matched);
+        }
+
+        showLoading(false);
+
+        if (matched.length === 0) {
+          showError('Tidak ada data tugas yang cocok. Periksa kembali Email, NIM, Periode, Semester, Mata Kuliah, dan Kelas Anda.');
+          return;
+        }
+
+        // Sort by pertemuan number
+        matched.sort((a, b) => {
+          const numA = parseInt(a.pertemuan) || 0;
+          const numB = parseInt(b.pertemuan) || 0;
+          return numA - numB;
+        });
+
+        displayResults(matched);
+      } catch (err) {
+        showLoading(false);
+        showError('Terjadi kesalahan saat mengambil data. Pastikan spreadsheet dapat diakses publik. (' + err.message + ')');
+      }
+    }
+
+    function displayResults(data) {
+      const tbody = document.getElementById('resultsBody');
+      tbody.innerHTML = '';
+      
+      data.forEach((item, idx) => {
+        const tr = document.createElement('tr');
+        tr.className = 'table-row border-b border-white/5';
+        
+        const pertemuanTd = document.createElement('td');
+        pertemuanTd.className = 'px-5 py-3';
+        pertemuanTd.innerHTML = `<span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-sky-500/15 text-sky-300 font-700 text-xs">${item.pertemuan || '-'}</span>`;
+        
+        const jenisTd = document.createElement('td');
+        jenisTd.className = 'px-5 py-3 text-slate-300';
+        jenisTd.textContent = item.jenis || '-';
+        
+        const linkTd = document.createElement('td');
+        linkTd.className = 'px-5 py-3';
+        
+        if (item.link && item.link !== '-' && item.link !== '') {
+          const a = document.createElement('a');
+          a.href = item.link;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.className = 'inline-flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300 text-xs font-600 transition-colors';
+          a.innerHTML = '<i data-lucide="external-link" class="w-3.5 h-3.5"></i> Lihat';
+          linkTd.appendChild(a);
+        } else {
+          linkTd.innerHTML = '<span class="text-slate-600 text-xs italic">Belum ada</span>';
+        }
+        
+        tr.appendChild(pertemuanTd);
+        tr.appendChild(jenisTd);
+        tr.appendChild(linkTd);
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('resultCount').textContent = `${data.length} tugas`;
+      document.getElementById('resultsSection').classList.remove('hidden');
+      
+      // Re-init lucide icons for dynamically added elements
+      lucide.createIcons();
+    }
+
+    function showLoading(show) {
+      document.getElementById('loadingState').classList.toggle('hidden', !show);
+      document.getElementById('btnCheck').disabled = show;
+    }
+
+    function showError(msg) {
+      document.getElementById('errorText').textContent = msg;
+      document.getElementById('errorMsg').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function hideError() {
+      document.getElementById('errorMsg').classList.add('hidden');
+    }
+
+    function hideResults() {
+      document.getElementById('resultsSection').classList.add('hidden');
+    }
+
+    function resetForm() {
+      document.getElementById('email').value = '';
+      document.getElementById('nim').value = '';
+      document.getElementById('periode').value = '';
+      document.getElementById('semester').value = '';
+      document.getElementById('matakuliah').value = '';
+      document.getElementById('kelas').value = '';
+      hideResults();
+      hideError();
+      showLoading(false);
+    }
+
+    // Event listeners
+    document.getElementById('btnCheck').addEventListener('click', fetchAndFilter);
+    document.getElementById('btnReset').addEventListener('click', resetForm);
+
+    // Enter key support
+    document.getElementById('checkForm').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        fetchAndFilter();
+      }
+    });
+
+    // Element SDK
+    const defaultConfig = {
+      page_title: 'Cek Status Tugas Perkuliahan',
+      subtitle_text: 'Masukkan data berikut untuk mengecek status unggah tugas Anda',
+      background_color: '#0f172a',
+      surface_color: '#1e293b',
+      text_color: '#e2e8f0',
+      primary_action_color: '#0ea5e9',
+      secondary_action_color: '#10b981',
+      font_family: 'Plus Jakarta Sans',
+      font_size: 14
+    };
+
+    async function onConfigChange(config) {
+      const c = { ...defaultConfig, ...config };
+      
+      document.getElementById('page-title').textContent = c.page_title;
+      document.getElementById('subtitle').textContent = c.subtitle_text;
+
+      // Colors
+      document.body.style.background = `linear-gradient(135deg, ${c.background_color} 0%, ${c.surface_color} 40%, ${c.background_color} 100%)`;
+      document.getElementById('page-title').style.color = '#ffffff';
+      document.getElementById('subtitle').style.color = c.text_color;
+      
+      // Update primary action buttons
+      const btnCheck = document.getElementById('btnCheck');
+      btnCheck.style.background = `linear-gradient(135deg, ${c.primary_action_color}, ${adjustColor(c.primary_action_color, -30)})`;
+      
+      // Upload button
+      const uploadBtns = document.querySelectorAll('.btn-upload');
+      uploadBtns.forEach(b => {
+        b.style.background = `linear-gradient(135deg, ${c.secondary_action_color}, ${adjustColor(c.secondary_action_color, -20)})`;
+      });
+
+      // Font
+      const fontStack = `${c.font_family}, Plus Jakarta Sans, sans-serif`;
+      document.body.style.fontFamily = fontStack;
+      
+      // Font size
+      const base = c.font_size || 14;
+      document.getElementById('page-title').style.fontSize = `${base * 1.85}px`;
+      document.getElementById('subtitle').style.fontSize = `${base}px`;
+    }
+
+    function adjustColor(hex, amount) {
+      hex = hex.replace('#', '');
+      let r = Math.max(0, Math.min(255, parseInt(hex.substring(0, 2), 16) + amount));
+      let g = Math.max(0, Math.min(255, parseInt(hex.substring(2, 4), 16) + amount));
+      let b = Math.max(0, Math.min(255, parseInt(hex.substring(4, 6), 16) + amount));
+      return `#${r.toString(16).padStart(2,'0')}${g.toString(16).padStart(2,'0')}${b.toString(16).padStart(2,'0')}`;
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities: (config) => {
+          const c = { ...defaultConfig, ...config };
+          return {
+            recolorables: [
+              { get: () => c.background_color, set: (v) => { c.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+              { get: () => c.surface_color, set: (v) => { c.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); } },
+              { get: () => c.text_color, set: (v) => { c.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+              { get: () => c.primary_action_color, set: (v) => { c.primary_action_color = v; window.elementSdk.setConfig({ primary_action_color: v }); } },
+              { get: () => c.secondary_action_color, set: (v) => { c.secondary_action_color = v; window.elementSdk.setConfig({ secondary_action_color: v }); } }
+            ],
+            borderables: [],
+            fontEditable: {
+              get: () => c.font_family,
+              set: (v) => { c.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+            },
+            fontSizeable: {
+              get: () => c.font_size,
+              set: (v) => { c.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
+            }
+          };
+        },
+        mapToEditPanelValues: (config) => {
+          const c = { ...defaultConfig, ...config };
+          return new Map([
+            ['page_title', c.page_title],
+            ['subtitle_text', c.subtitle_text]
+          ]);
+        }
+      });
+    }
+
+    lucide.createIcons();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9dc8dfe481bfa620',t:'MTc3MzU0OTk4OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
